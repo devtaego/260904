@@ -1,331 +1,266 @@
-
 import random
 
-# 로또 이력
-eryuk = []
 
-# 업앤다운 랭킹
+# 생성한 로또 번호와 업앤다운 기록을 저장합니다.
+lotto_history = []
 ranking = []
 
-print("메뉴를 선택해주세요!")
 
-while True:
-    print("1. UP & DOWN / 2. 로또 / 3. 게임종료")
-    menunum = int(input())
+def lotto_sort(lotto):
+    """로또 번호를 오름차순으로 정렬하고 출력합니다."""
+    lotto.sort()
+    print(lotto)
+
+
+def update_ranking(nickname, attempt):
+    """기존 닉네임은 최고 기록으로 갱신하고, 새 닉네임은 추가합니다."""
+    for player in ranking:
+        if player[0] == nickname:
+            if attempt < player[1]:
+                player[1] = attempt
+            return
+
+    ranking.append([nickname, attempt])
+
+
+def difficulty_select_message(number):
+    """난이도 번호에 맞는 이름, 안내 문구, 제한 횟수를 반환합니다."""
+    if number == 1:
+        return "쉬움", "시도 횟수 제한이 없습니다.", 0
+    elif number == 2:
+        return "중간", "최대 10회까지 시도할 수 있습니다.", 10
+    elif number == 3:
+        return "어려움", "최대 5회까지 시도할 수 있습니다.", 5
+
+    return None
+
+
+def difficulty_select():
+    """난이도를 입력받아 안내하고 최대 시도 횟수를 반환합니다."""
+    print("난이도를 선택해주세요!")
+    print("1. 쉬움 - 횟수 제한 없음")
+    print("2. 중간 - 10회 제한")
+    print("3. 어려움 - 5회 제한")
+
+    difficulty = int(input())
+    result = difficulty_select_message(difficulty)
+
+    if result is None:
+        print("올바르지 않은 난이도입니다!")
+        return None
+
+    difficulty_name, message, max_attempt = result
+    print(f"{difficulty_name} 난이도를 선택하셨습니다!")
+    print(message)
+    return max_attempt
+
+
+def play_up_down():
+    """업앤다운 게임을 진행하고 성공한 기록을 저장합니다."""
+    print("****** 숫자 UP & DOWN 게임에 오신걸 환영합니다! ******")
     print()
 
-    # 1. UP & DOWN
+    # 난이도에 따라 최대 시도 횟수를 정합니다. 0은 무제한입니다.
+    max_attempt = difficulty_select()
+    if max_attempt is None:
+        return
 
-    if menunum == 1:
+    print()
+    nickname = input("닉네임을 입력해주세요! ")
+    answer = random.randint(1, 100)
+    attempt = 0
 
-        print("1. UP & DOWN 게임 / 2. 랭킹 / 3. 메인 메뉴")
-        updownmenu = int(input())
+    print()
+    print("1부터 100 사이의 숫자를 입력해주세요!")
+
+    while True:
+        # 제한 횟수를 모두 사용했는지 먼저 확인합니다.
+        if max_attempt != 0 and attempt >= max_attempt:
+            print("시도 횟수를 모두 사용하셨습니다!")
+            print(f"정답은 {answer} 이었습니다!")
+            break
+
+        guess = int(input())
+        attempt += 1
+
+        if guess > answer:
+            print("더 작은 수를 입력하세요!")
+        elif guess < answer:
+            print("더 큰 수를 입력하세요!")
+        else:
+            print("정답입니다! ", end="")
+            print(f"{attempt}번 만에 맞추셨습니다!")
+            update_ranking(nickname, attempt)
+            break
+
+
+def show_up_down_ranking():
+    """랭킹을 시도 횟수와 이름 순서로 정렬하여 출력합니다."""
+    if len(ranking) == 0:
+        print("랭킹 기록이 존재하지 않습니다!")
+        print()
+        return
+
+    # 시도 횟수가 적은 순서, 같은 횟수면 이름 순서로 정렬합니다.
+    ranking.sort(key=lambda player: (player[1], player[0]))
+
+    print("****** UP & DOWN 랭킹 ******")
+    print()
+    for rank, player in enumerate(ranking, start=1):
+        print(f"{rank}위 : {player[0]} - {player[1]}회")
+    print()
+
+
+def up_down_menu():
+    """업앤다운 게임과 랭킹 메뉴를 실행합니다."""
+    while True:
+        print("1. UP & DOWN 게임하기 / 2. UP & DOWN 랭킹보기 / 3. 메인 메뉴로")
+        menu_number = int(input())
         print()
 
-
-        # 1. UP & DOWN 게임
-
-        if updownmenu == 1:
-
-            print("****** 숫자 UP & DOWN 게임에 오신걸 환영합니다! ******")
+        if menu_number == 1:
+            play_up_down()
+        elif menu_number == 2:
+            show_up_down_ranking()
+        elif menu_number == 3:
+            print("메인 메뉴로 이동합니다!")
             print()
-            print("난이도를 선택해주세요!")
-            print("1. 쉬움 - 횟수 제한 없음")
-            print("2. 중간 - 10회 제한")
-            print("3. 어려움 - 5회 제한")
-
-            difficulty = int(input())
+            break
+        else:
+            print("올바르지 않은 번호입니다! 다시 입력하세요.")
             print()
 
-            if difficulty == 1:
-                max_attempt = 0
-                print("쉬움 난이도를 선택하셨습니다!")
-                print("시도 횟수 제한이 없습니다.")
 
-            elif difficulty == 2:
-                max_attempt = 10
-                print("중간 난이도를 선택하셨습니다!")
-                print("최대 10회까지 시도할 수 있습니다.")
+def lotto_freemode():
+    """중복되지 않는 로또 번호 6개를 자동으로 생성합니다."""
+    lotto = []
 
-            elif difficulty == 3:
-                max_attempt = 5
-                print("어려움 난이도를 선택하셨습니다!")
-                print("최대 5회까지 시도할 수 있습니다.")
+    while len(lotto) < 6:
+        number = random.randint(1, 45)
+        if number not in lotto:
+            lotto.append(number)
 
+    lotto_sort(lotto)
+
+    print("추천 번호는 ", end="")
+    for number in lotto:
+        print(number, end=" ")
+    print("입니다!")
+    print()
+
+    lotto_history.append(lotto)
+
+
+def lotto_selectmode():
+    """직접 번호를 입력하고 0을 입력하면 나머지를 자동으로 채웁니다."""
+    lotto = []
+
+    while len(lotto) < 6:
+        print()
+        print("원하시는 번호를 입력해주세요!")
+        print("(모두 자동으로 입력하고 싶으시면 0을 눌러주세요!)")
+        want_number = int(input())
+
+        if want_number == 0:
+            # 사용자가 입력한 번호를 제외하고 나머지를 자동으로 채웁니다.
+            while len(lotto) < 6:
+                number = random.randint(1, 45)
+                if number not in lotto:
+                    lotto.append(number)
+            break
+
+        if 1 <= want_number <= 45:
+            if want_number in lotto:
+                print("이미 입력한 숫자입니다! 다른 숫자를 입력해주세요!")
             else:
-                print("올바르지 않은 난이도입니다!")
-                print()
-                continue
+                lotto.append(want_number)
+                print(f"지금까지 {len(lotto)}개 입력하셨습니다!")
+        else:
+            print("올바르지 않은 숫자입니다! 다시 입력하세요!")
 
-            print()
-
-            print("닉네임을 입력해주세요!")
-            nickname = input()
-
-            randomnum = random.randint(1, 100)
-
-            print(randomnum)
-
-            attempt = 0
-            success = False
-
-            print()
-            print("1부터 100 사이의 숫자를 입력해주세요!")
-
-            while True:
-
-                # 제한 횟수를 모두 사용했는지 확인
-                if max_attempt != 0 and attempt >= max_attempt:
-                    print("시도 횟수를 모두 사용했습니다!")
-                    print(f"정답은 {randomnum}이었습니다.")
-                    break
-
-                guessnum = int(input())
-
-                attempt += 1
-
-                if guessnum < randomnum:
-                    print("더 큰 수를 입력하세요!")
-
-                elif guessnum > randomnum:
-                    print("더 작은 수를 입력하세요!")
-
-                elif guessnum == randomnum:
-                    print("정답입니다!")
-                    print(f"{attempt}번 만에 정답을 맞췄습니다!")
-
-                    success = True
-
-                    # 랭킹에 아무도 없을 경우
-                    if len(ranking) == 0:
-                        ranking.append([nickname, attempt])
-
-                    else:
-                        found = False
-
-                        # 기존 닉네임 검색
-                        for i in range(len(ranking)):
-
-                            if ranking[i][0] == nickname:
-                                found = True
-
-                                # 기존 기록보다 좋은 기록이면 갱신
-                                if attempt < ranking[i][1]:
-                                    ranking[i][1] = attempt
-
-                        # 기존 닉네임이 없으면 새로 추가
-                        if found == False:
-                            ranking.append([nickname, attempt])
-
-                    break
-
-            print()
+    lotto_sort(lotto)
+    lotto_history.append(lotto)
 
 
-        # UP & DOWN 랭킹
+def lotto_extraction():
+    """로또 자동 추출, 수동 추출, 메뉴 이동을 처리합니다."""
+    print("****** 로또 번호 추출기에 오신걸 환영합니다! ******")
 
-        elif updownmenu == 2:
+    while True:
+        print("1. 자동 추출 / 2. 수동 추출 (반자동 가능) / 3. 메뉴로 돌아가기")
+        menu_number = int(input())
+        print()
 
-            if len(ranking) == 0:
-                print("랭킹 기록이 존재하지 않습니다!")
-                print()
-                continue
-
-            # 시도수 >> 이름 순으로 정렬
-            for i in range(len(ranking)):
-
-                for j in range(i + 1, len(ranking)):
-
-                    if ranking[i][1] > ranking[j][1]:
-                        ranking[i], ranking[j] = ranking[j], ranking[i]
-
-                    elif ranking[i][1] == ranking[j][1]:
-
-                        if ranking[i][0] > ranking[j][0]:
-                            ranking[i], ranking[j] = ranking[j], ranking[i]
-
-            print("****** UP & DOWN 랭킹 ******")
-            print()
-
-            for i in range(len(ranking)):
-                print(f"{i + 1}위 : {ranking[i][0]} - {ranking[i][1]}회")
-
-            print()
-
-
-        # 메인 메뉴
-
-        elif updownmenu == 3:
-
+        if menu_number == 1:
+            lotto_freemode()
+        elif menu_number == 2:
+            lotto_selectmode()
+        elif menu_number == 3:
             print("메인 메뉴로 이동합니다!")
             print()
-            continue
-
+            break
         else:
-            print("올바르지 않은 번호입니다!")
+            print("올바르지 않은 번호입니다! 다시 입력하세요.")
             print()
 
 
+def lotto_record():
+    """생성한 로또 번호 이력을 출력합니다."""
+    if len(lotto_history) == 0:
+        print("로또 번호 이력이 존재하지 않습니다!")
+        print()
+        return
 
-    # 2. 로또
+    print("****** 로또 번호 이력 ******")
+    print()
+    for round_number, lotto in enumerate(lotto_history, start=1):
+        print(f"{round_number}회차 번호 : ", end="")
+        for number in lotto:
+            print(number, end=" ")
+        print()
+    print()
 
-    elif menunum == 2:
 
+def lotto_menu():
+    """로또 번호 추출과 로또 이력 메뉴를 실행합니다."""
+    while True:
         print("1. 로또 번호 추출 / 2. 로또 이력 보기 / 3. 메인 메뉴")
-        lottomenu = int(input())
+        menu_number = int(input())
         print()
 
-
-        # 로또 번호 추출
-
-        if lottomenu == 1:
-
-            print("****** 로또 번호 추출기에 오신걸 환영합니다! ******")
-
-            while True:
-
-                print()
-                print("1. 자동 추출 / 2. 수동 추출 (반자동 가능) / 3. 메뉴로 돌아가기")
-
-                lottonum = int(input())
-
-                # 자동 추출
-                if lottonum == 1:
-
-                    lotto = []
-
-                    while len(lotto) < 6:
-
-                        x = random.randint(1, 45)
-
-                        if x not in lotto:
-                            lotto.append(x)
-
-                    lotto.sort()
-
-                    print("추천 번호는 ", end="")
-
-                    for i in range(6):
-                        print(lotto[i], end=" ")
-
-                    print("입니다!")
-                    print()
-
-                    eryuk.append(lotto)
-
-                # 수동 / 반자동 추출
-                elif lottonum == 2:
-
-                    lotto = []
-
-                    while len(lotto) < 6:
-
-                        print()
-                        print("원하시는 번호를 입력해주세요!")
-                        print("(모두 자동으로 입력하고 싶으시면 0을 눌러주세요!)")
-
-                        wantnum = int(input())
-
-                        if wantnum >= 1 and wantnum <= 45:
-
-                            if wantnum not in lotto:
-
-                                lotto.append(wantnum)
-
-                                print(
-                                    f"지금까지 {len(lotto)}개 입력하셨습니다! "
-                                    "다음 번호를 입력해주세요!"
-                                )
-
-                            elif wantnum in lotto:
-
-                                print("이미 입력한 숫자입니다! 다른 숫자를 입력해주세요!")
-
-                            lotto.sort()
-                            print(lotto)
-
-                        elif wantnum == 0:
-
-                            while len(lotto) < 6:
-
-                                x = random.randint(1, 45)
-
-                                if x not in lotto:
-                                    lotto.append(x)
-
-                            lotto.sort()
-
-                            print(lotto)
-
-                        else:
-
-                            print("올바르지 않은 숫자입니다! 다시 입력하세요!")
-                            continue
-
-                        if len(lotto) == 6:
-                            eryuk.append(lotto)
-
-                # 로또 메뉴에서 나가기
-                elif lottonum == 3:
-                    break
-
-                else:
-                    print("올바르지 않은 메뉴입니다!")
-
-
-        # 로또 이력
-
-        elif lottomenu == 2:
-
-            if len(eryuk) == 0:
-
-                print("로또 번호 이력이 존재하지 않습니다!")
-                print()
-                continue
-
-            print("****** 로또 번호 이력 ******")
-            print()
-
-            for i, v in enumerate(eryuk):
-
-                print(f"{i + 1}회차 번호 : ", end="")
-
-                for j in range(6):
-                    print(eryuk[i][j], end=" ")
-
-                print()
-
-            print()
-
-
-        # 메인 메뉴
-
-        elif lottomenu == 3:
-
+        if menu_number == 1:
+            lotto_extraction()
+        elif menu_number == 2:
+            lotto_record()
+        elif menu_number == 3:
             print("메인 메뉴로 이동합니다!")
             print()
-            continue
-
+            break
         else:
-            print("올바르지 않은 번호입니다!")
+            print("올바르지 않은 번호입니다! 다시 입력하세요.")
             print()
 
 
+def main():
+    """프로그램의 메인 메뉴를 반복 실행합니다."""
+    print("메뉴를 선택해주세요!")
 
-    # 게임 종료
-
-    elif menunum == 3:
-
-        print("게임을 종료합니다.")
-        break
-
-
-
-    # 잘못된 번호 입력시
-
-    else:
-
-        print("올바르지 않은 번호입니다!")
+    while True:
+        print("1. UP & DOWN / 2. 로또 / 3. 게임종료")
+        menu_number = int(input())
         print()
-        continue
 
+        if menu_number == 1:
+            up_down_menu()
+        elif menu_number == 2:
+            lotto_menu()
+        elif menu_number == 3:
+            print("게임을 종료합니다.")
+            break
+        else:
+            print("올바르지 않은 번호입니다!")
+
+
+# 이 파일을 직접 실행할 때만 게임을 시작합니다.
+if __name__ == "__main__":
+    main()
